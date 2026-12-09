@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 15 — JWT | Programação Web Back-end</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<link rel="stylesheet" href="deck/comum.css?v=1">
+<link rel="stylesheet" href="deck/crud.css?v=1">
+<link rel="stylesheet" href="deck/api.css?v=1">
+<link rel="stylesheet" href="deck/seg.css?v=1">
+<style>
+  #fluxo .nos { left:96px; top:270px; width:1408px; display:grid; grid-template-columns:repeat(var(--n),1fr); gap:14px }
+  .no { background:var(--branco); border-radius:18px; box-shadow:var(--sombra); padding:16px 12px; text-align:center; min-height:190px; box-sizing:border-box; transition:.35s var(--mola); opacity:.35 }
+  .no .em { font-size:46px } .no b { display:block; font:800 20px/1.25 var(--txt); margin:8px 0 6px } .no code { font:700 16px var(--mono); color:var(--acento) }
+  .no.vi { opacity:1 } .no.at { opacity:1; transform:translateY(-12px) scale(1.05); outline:4px solid var(--acento) }
+  #fluxo .trilho { left:96px; top:490px; width:1408px; height:10px; background:var(--linha); border-radius:5px }
+  #fluxo .trilho b { position:absolute; left:0; top:0; height:100%; width:0; background:var(--acento); border-radius:5px; transition:width .5s var(--ease) }
+  #fluxo .ex { left:96px; top:540px; width:1408px; min-height:150px; background:var(--tinta); color:#fff; border-radius:22px; padding:24px 32px; box-sizing:border-box; font:500 28px/1.45 var(--txt) }
+  #fluxo .ex b { color:#FFC978 } #fluxo .ex code { font:700 24px var(--mono); color:#9FE3A8 }
+  #fluxo .bt { left:96px; top:730px; display:flex; gap:12px }
+  #comp .cx2 { left:96px; top:270px; width:1408px; display:grid; grid-template-columns:1fr 1fr; gap:24px }
+  .fb { background:var(--branco); border-radius:22px; box-shadow:var(--sombra); padding:24px; box-sizing:border-box }
+  .fb h3 { font:400 40px/1 var(--tit); margin:0 0 8px; color:var(--c) } .fb p { font:500 22px/1.4 var(--txt); margin:0 0 12px }
+  .fb pre { margin:0; background:#1E1F22; color:#E8E8E8; border-radius:14px; padding:16px; font:600 17px/1.5 var(--mono); white-space:pre-wrap; min-height:300px }
+  #comp .bt { left:96px; top:790px }
+  #pratica .passos { left:96px; top:280px; width:840px; display:grid; gap:12px }
+  #pratica .passos .item { padding:12px 20px } #pratica .passos .item .bola { width:50px; height:50px; font-size:24px }
+  #pratica .foto { left:980px; top:280px; width:524px; height:393px }
+  /* JSON vivo */
+  #vivo .ta { left:96px; top:280px; width:640px; height:420px; font:600 24px/1.5 var(--mono); border:3px solid var(--linha); border-radius:20px; padding:20px; box-sizing:border-box; resize:none; outline:none; background:#fff; box-shadow:var(--sombra) }
+  #vivo .ta.ruim { border-color:var(--acento) }
+  #vivo .out { left:780px; top:280px; width:724px; min-height:420px; background:#1E1F22; color:#E8E8E8; border-radius:20px; padding:22px; box-sizing:border-box; font:600 22px/1.6 var(--mono); white-space:pre-wrap }
+  #vivo .out .g { color:#9FE3A8 } #vivo .out .r { color:#FF8A8F } #vivo .out .y { color:#FFC978 }
+  #vivo .bts { left:96px; top:730px; display:flex; gap:12px }
+  /* Status */
+  #status .cena { left:96px; top:290px; width:1408px; min-height:150px; background:var(--branco); border-radius:22px; box-shadow:var(--sombra); padding:26px 32px; box-sizing:border-box; font:600 32px/1.4 var(--txt) }
+  #status .cena small { display:block; font:700 18px var(--mono); color:var(--tinta2); margin-bottom:8px }
+  #status .ops { left:96px; top:480px; width:1408px; display:grid; grid-template-columns:repeat(4,1fr); gap:16px }
+  #status .ops button { all:unset; cursor:pointer; text-align:center; padding:22px 0; border-radius:18px; font:800 34px var(--mono); background:var(--branco); box-shadow:var(--sombra); border:4px solid transparent; transition:.2s var(--mola) }
+  #status .ops button small { display:block; font:700 17px var(--txt); color:var(--tinta2) }
+  #status .ops button:hover { transform:translateY(-4px) } #status .ops button.x { border-color:var(--acento); opacity:.5 } #status .ops button.ok { border-color:#128A4A; background:#E3F5EA }
+  #status .fb2 { left:96px; top:640px; width:1408px; font:600 28px/1.4 var(--txt) }
+  /* PUT montador */
+  #monta .esc { left:96px; top:280px; display:flex; gap:12px }
+  #monta .esc .btn.on { outline:4px solid var(--tinta); outline-offset:3px }
+  #monta .campos { left:96px; top:380px; width:600px; display:grid; gap:12px; background:var(--branco); border-radius:20px; padding:22px; box-sizing:border-box; box-shadow:var(--sombra) }
+  #monta .campos label { font:700 18px var(--txt) } #monta .campos input { font:600 22px var(--txt); padding:8px 12px; border:2px solid var(--linha); border-radius:10px; outline:none }
+  #monta .req { left:740px; top:280px; width:764px; min-height:480px; background:#1E1F22; color:#E8E8E8; border-radius:20px; padding:24px; box-sizing:border-box; font:600 22px/1.6 var(--mono); white-space:pre-wrap }
+  #monta .req .m { color:#8FD3FF; font-weight:800 } #monta .req .u { background:#FFC978; color:#1E1F22; border-radius:6px; padding:0 6px } #monta .req .g { color:#9FE3A8 }
+  #crudok .grade4 { left:96px; top:300px; width:1408px }
+  #crudok .card code { font:800 22px var(--mono); color:var(--acento) }
+
+  #mem .chat { left:96px; top:270px; width:1000px; height:500px; background:var(--branco); border-radius:22px; box-shadow:var(--sombra); padding:20px 26px; box-sizing:border-box; display:flex; flex-direction:column; gap:10px; overflow:hidden; justify-content:flex-end }
+  .bal { max-width:70%; padding:12px 18px; border-radius:18px; font:600 23px/1.35 var(--txt) }
+  .bal.eu { align-self:flex-end; background:#DCF1F2 } .bal.sv { align-self:flex-start; background:#F2EEE6 }
+  .bal code { font:700 19px var(--mono); color:var(--acento) }
+  #mem .lado { left:1130px; top:270px; width:374px; display:grid; gap:14px }
+  #mem .lado .btn { font-size:22px; padding:16px } #mem .lado p { font:600 22px/1.4 var(--txt); margin:0 }
+  #aa .grade2 { left:96px; top:290px; width:1408px }
+  #aa .card h3 { font-size:44px } #aa .card p { font-size:26px } #aa .card .ex2 { font:700 22px var(--mono); color:var(--acento); margin-top:10px }
+  #anat .form { left:96px; top:270px; width:520px; background:var(--branco); border-radius:20px; box-shadow:var(--sombra); padding:20px; box-sizing:border-box; display:grid; gap:8px }
+  #anat .form label { font:800 15px var(--mono); color:var(--tinta2); text-transform:uppercase }
+  #anat .form input { font:600 22px var(--mono); border:2px solid var(--linha); border-radius:10px; padding:8px 10px; outline:none }
+  #anat .tk { left:660px; top:270px; width:844px; background:#1E1F22; border-radius:20px; padding:20px 24px; box-sizing:border-box; font:700 21px/1.45 var(--mono); word-break:break-all; min-height:150px }
+  #anat .partes { left:660px; top:450px; width:844px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px }
+  #anat .partes div { background:var(--branco); border-radius:16px; box-shadow:var(--sombra); padding:14px; border-top:8px solid var(--c); font:600 16px/1.4 var(--mono); white-space:pre-wrap; word-break:break-all; min-height:250px }
+  #anat .partes b { display:block; font:800 20px var(--txt); color:var(--c); margin-bottom:6px }
+  #frau .ta2 { left:96px; top:280px; width:1408px; height:130px; font:700 21px/1.45 var(--mono); border:3px solid var(--linha); border-radius:18px; padding:14px 18px; box-sizing:border-box; resize:none; outline:none; word-break:break-all }
+  #frau .bts { left:96px; top:430px; display:flex; gap:12px; flex-wrap:wrap; width:1408px }
+  #frau .res { left:96px; top:520px; width:1408px; display:grid; grid-template-columns:1fr 1fr; gap:22px }
+  #frau .res div { background:#1E1F22; color:#E8E8E8; border-radius:18px; padding:18px 22px; font:600 20px/1.5 var(--mono); white-space:pre-wrap; min-height:230px }
+  #frau .res .g { color:#9FE3A8 } #frau .res .r { color:#FF8A8F } #frau .res .y { color:#FFC978 }
+</style>
+</head>
+<body data-titulo="Programação Web Back-end · Aula 15" data-tema="papel">
+<div id="stage">
+
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <img class="bg-img" src="img/capa.jpg" alt="" onerror="this.remove()">
+    <div class="veu"></div>
+    <div class="olho en" style="--d:100">// AULA 15 · SEGURANÇA DA API</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>JWT: O</span><span class="en destaque" style="--d:380">PASSAPORTE</span></h1>
+    <p class="sub en" style="--d:600">Como a API sabe <b>quem é você</b>? 🎟️</p>
+    <div class="term en term-cursor" style="--d:800">&gt; prof.ª Lais Ribeiro Sinatra · DEV CODE</div>
+  </section>
+  <section class="slide quizslide" id="revisao" data-nome="Lembra da aula 14?">
+    <span class="qtag en">// LEMBRA DA AULA 14?</span>
+    <div class="qpergunta en" style="--d:100">No erro de CORS, <span class="destaque">quem</span><br>bloqueia a resposta?</div>
+    <div class="quiz en" style="--d:250" data-certa="1" data-explica="#revisaoE"><button class="op"><span class="l">A</span>O Flask</button><button class="op"><span class="l">B</span>O navegador</button><button class="op"><span class="l">C</span>O Postman</button></div>
+    <div class="explica" id="revisaoE">Isso! E hoje a API vai aprender a <b>reconhecer quem chama</b>. 🔑</div>
+  </section>
+  <section class="slide" id="roteiro" data-nome="Roteiro">
+    <header class="cab"><span class="cod">// 03 · roteiro</span><h2 class="tit enx">O plano de hoje</h2></header>
+    <div class="grade4" style="left:96px;top:320px;width:1408px"><div class="card canto pop" style="--d:100"><div class="icw" data-ic="olho"></div><h3>Quem é você?</h3><p>HTTP esquece.</p></div><div class="card canto pop" style="--d:250"><div class="icw" data-ic="selo"></div><h3>O token</h3><p>Cabeçalho.carga.assinatura</p></div><div class="card canto pop" style="--d:400"><div class="icw" data-ic="codigo"></div><h3>PyJWT</h3><p>Gerar e conferir.</p></div><div class="card canto pop" style="--d:550"><div class="icw" data-ic="alvo"></div><h3>Rota protegida</h3><p>401 sem token.</p></div></div>
+    <div class="chip en" style="position:absolute;left:96px;top:760px;--d:700">💬 a API sem memória · 🎟️ token de verdade · 😈 tentando fraudar · 📮 Postman com login</div>
+  </section>
+  <section class="slide" id="mem" data-nome="Memória curta">
+    <header class="cab"><span class="cod">// 04 · HTTP é stateless</span><h2 class="tit enx">A internet tem memória curta</h2></header>
+    <div class="chat" id="mC"></div>
+    <div class="lado" data-sem-clique><button class="btn" id="mB">📮 fazer um pedido</button><button class="btn sec" id="mZ">↺ recomeçar</button><p id="mP"></p></div>
+  </section>
+  <section class="slide" id="aa" data-nome="Autenticação × autorização">
+    <header class="cab"><span class="cod">// 05 · duas palavras parecidas</span><h2 class="tit enx">Autenticação × Autorização</h2></header>
+    <div class="grade2">
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="olho"></div><h3>🔑 Autenticação</h3><p>"<b>Quem é você?</b>"<br>Provar a identidade: login com e-mail e senha.</p><div class="ex2">POST /login → recebe o token</div></div>
+      <div class="card canto pop" style="--d:300"><div class="icw" data-ic="selo"></div><h3>🎫 Autorização</h3><p>"<b>O que você pode fazer?</b>"<br>O token diz as suas permissões.</p><div class="ex2">POST /livros + token → 201</div></div>
+    </div>
+  </section>
+  <section class="slide" id="comp" data-nome="Sessão × token">
+    <header class="cab"><span class="cod">// 06 · Sessão × token</span><h2 class="tit enx">O dilema do parque de diversões</h2></header>
+    <div class="cx2" data-sem-clique>
+      <div class="fb" style="--c:#2F6FB5"><h3>🎢 O jeito antigo: sessão</h3><p>O <b>servidor</b> guarda a lista de quem entrou.</p><pre id="cA"></pre></div>
+      <div class="fb" style="--c:#D7141D"><h3>🎟️ O jeito novo: token (JWT)</h3><p>O <b>cliente</b> carrega o passe.</p><pre id="cB"></pre></div>
+    </div>
+    <div class="bt" data-sem-clique><button class="btn" id="cGo">▶ entrar no brinquedo</button></div>
+  </section>
+  <section class="slide" id="anat" data-nome="Anatomia do token">
+    <header class="cab"><span class="cod">// 07 · header.payload.signature</span><h2 class="tit enx">Monte um token de verdade</h2></header>
+    <div class="form" data-sem-clique>
+      <label>id_usuario</label><input id="nI" type="number" value="1">
+      <label>nome</label><input id="nN" value="Lais">
+      <label>expira em (minutos)</label><input id="nE" type="number" value="60">
+      <label>🔑 SECRET_KEY (config.py)</label><input id="nS" value="your_secret_key">
+    </div>
+    <div class="tk" id="nT"></div>
+    <div class="partes"><div style="--c:#FF6B6B"><b>Cabeçalho</b><span id="n1"></span></div><div style="--c:#A66BD9"><b>Carga (payload)</b><span id="n2"></span></div><div style="--c:#1BA39C"><b>Assinatura</b><span id="n3"></span></div></div>
+  </section>
+  <section class="slide" id="frau" data-nome="Tentando fraudar">
+    <header class="cab"><span class="cod">// 08 · o segredo da assinatura</span><h2 class="tit enx">E se tentarem fraudar?</h2></header>
+    <textarea class="ta2" id="xT" spellcheck="false" data-sem-clique></textarea>
+    <div class="bts" data-sem-clique><button class="btn sec" id="x1">😈 trocar id_usuario para 99</button><button class="btn sec" id="x2">🕵️ hacker assina com uma chave chutada</button><button class="btn" id="x3">🔑 token novo e certinho</button></div>
+    <div class="res"><div id="xL"></div><div id="xV"></div></div>
+  </section>
+  <section class="slide liso" id="impacto" data-nome="Impacto" data-sem-hud>
+    <h1 class="mega"><span class="en">Base64</span> <span class="en destaque" style="--d:200">não é</span><br><span class="en" style="--d:400">criptografia.</span></h1>
+    <p class="sub en" style="--d:700">Qualquer pessoa com o token <b>lê</b> o payload. A assinatura só garante que <b>ninguém mexeu</b>. Nunca coloque senha nele! ⚠️</p>
+  </section>
+  <section class="slide" id="fluxo" data-nome="O caminho">
+    <header class="cab"><span class="cod">// 10 · o caminho</span><h2 class="tit enx">O fluxo de login</h2></header>
+    <div class="nos" style="--n:6"><div class="no"><div class="em">📝</div><b>Login</b><code>POST /login</code></div><div class="no"><div class="em">🔎</div><b>Confere no banco</b><code>SELECT … usuarios</code></div><div class="no"><div class="em">🎟️</div><b>Gera o token</b><code>jwt.encode(…)</code></div><div class="no"><div class="em">📮</div><b>Guarda e mostra</b><code>Authorization</code></div><div class="no"><div class="em">🛡️</div><b>Rota protegida</b><code>jwt.decode(…)</code></div><div class="no"><div class="em">✅</div><b>Liberado!</b><code>201 Created</code></div></div>
+    <div class="trilho"><b id="fT"></b></div>
+    <div class="ex" id="fE"></div>
+    <div class="bt" data-sem-clique><button class="btn sec" id="fA">◀</button><button class="btn" id="fB">▶ próximo passo</button></div>
+  </section>
+  <section class="slide dg" id="cod" data-nome="view.py · token" data-ed="🛣️ view.py · token">
+    <header class="cab"><span class="cod">// 11 · pip install PyJWT</span><h2 class="tit enx">Gerando o token</h2></header>
+  </section>
+  <section class="slide dg" id="cod2" data-nome="view.py · login" data-ed="🛣️ view.py · login">
+    <header class="cab"><span class="cod">// 12 · a rota de login</span><h2 class="tit enx">POST /login</h2></header>
+  </section>
+  <section class="slide dg" id="cod3" data-nome="view.py · rota protegida" data-ed="🛣️ view.py · POST protegido">
+    <header class="cab"><span class="cod">// 13 · protegendo a rota</span><h2 class="tit enx">Só entra quem tem token</h2></header>
+  </section>
+  <section class="slide" id="status" data-nome="Jogo do status">
+    <header class="cab"><span class="cod">// 14 · jogo do status</span><h2 class="tit enx">Qual código a API devolve?</h2></header>
+    <div class="cena" id="stC"></div>
+    <div class="ops" data-sem-clique><button data-s="200">200<small>OK</small></button><button data-s="201">201<small>Created</small></button><button data-s="401">401<small>Unauthorized</small></button><button data-s="404">404<small>Not Found</small></button></div>
+    <div class="fb2" id="stF"></div>
+  </section>
+  <section class="slide" id="pm" data-nome="Postman com token">
+    <header class="cab"><span class="cod">// 15 · testando a API protegida</span><h2 class="tit enx">Login, token e rota protegida</h2></header>
+  </section>
+  <section class="slide quizslide" id="quiz2" data-nome="Quiz">
+    <span class="qtag en">// QUIZ</span>
+    <div class="qpergunta en" style="--d:100">Onde vai o token<br>no <span class="destaque">pedido</span>?</div>
+    <div class="quiz en" style="--d:250" data-certa="1" data-explica="#quiz2E"><button class="op"><span class="l">A</span>Na URL: /livros?token=…</button><button class="op"><span class="l">B</span>No cabeçalho Authorization: Bearer …</button><button class="op"><span class="l">C</span>Dentro do JSON do livro</button></div>
+    <div class="explica" id="quiz2E">Isso! <code>Authorization: Bearer &lt;token&gt;</code>. No Postman: aba <b>Authorization → Bearer Token</b>. 📮</div>
+  </section>
+  <section class="slide" id="pratica" data-nome="Mão na massa">
+    <header class="cab"><span class="cod">// mão na massa</span><h2 class="tit enx">Na sua API da biblioteca</h2></header>
+    <div class="passos">
+      <div class="item" data-s="1"><div class="bola" style="background:#FBE4E5">1</div><div><b>Banco</b><span>Crie a tabela: <code>CREATE TABLE usuarios (id_usuario INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY, nome VARCHAR(100), email VARCHAR(100), senha VARCHAR(100))</code> e cadastre um usuário.</span></div></div>
+      <div class="item" data-s="2"><div class="bola" style="background:#E0F3F4">2</div><div><b>Instalar</b><span><code>pip install PyJWT</code> e, no view.py, <code>gerar_token</code> e <code>remover_bearer</code>.</span></div></div>
+      <div class="item" data-s="3"><div class="bola" style="background:#FFF1DC">3</div><div><b>Login</b><span>A rota <code>POST /login</code>. No Postman: recebeu o token?</span></div></div>
+      <div class="item" data-s="4"><div class="bola" style="background:#EEE">4</div><div><b>Proteger</b><span>No <code>POST /livros</code>, confira o token. Teste sem token (<b>401</b>) e com token (<b>201</b>).</span></div></div>
+      <div class="item" data-s="5"><div class="bola" style="background:#E3F5EA">⭐</div><div><b>Desafio</b><span>Proteja também o <b>PUT</b> e o <b>DELETE</b>. E cole o token no site <b>jwt.io</b> para ver a carga!</span></div></div>
+    </div>
+    <figure class="foto zoom" style="margin:0;--d:200"><img src="img/extra.jpg" alt="" onerror="this.parentElement.classList.add('fallback');this.remove()"></figure>
+  </section>
+  <section class="slide" id="final" data-nome="Quiz final">
+    <span class="qtag">// QUIZ FINAL · <span id="fN">1</span>/5</span>
+    <div class="barra-prog"><i id="fBar"></i></div>
+    <div class="qpergunta" id="fP"></div>
+    <div class="quiz" id="fQ" data-sem-clique></div>
+    <div class="rodape" data-sem-clique><div class="pts">Pontos: <b id="fPts">0</b></div><button class="btn sec" id="fProx" style="visibility:hidden">Próxima →</button></div>
+    <div class="resultado" id="fRes"><div class="mega destaque" id="fNota">5/5</div><p id="fMsg"></p><button class="btn" id="fDe" data-sem-clique>↺ Jogar de novo</button></div>
+  </section>
+  <section class="slide liso" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">Sua API agora</span><br><span class="en destaque" style="--d:200" data-digita="tem porteiro! 🎟️" data-atraso="600"></span></h1>
+    <p class="sub en" style="--d:900">Próxima aula: <b>onde guardar o token</b> — LocalStorage ou cookie? 🍪</p>
+  </section>
+
+</div>
+<script src="deck/crud.js?v=1"></script>
+<script src="deck/api.js?v=1"></script>
+<script src="deck/apicod.js?v=1"></script>
+<script src="deck/seg.js?v=1"></script>
+<script>document.querySelectorAll("[data-ed]").forEach(s => s.insertAdjacentHTML("beforeend", editor(s.dataset.ed)));</script>
+<script src="deck/deck.js?v=2"></script>
+<script src="deck/comum.js?v=1"></script>
+<script>
+
+  (() => {
+    const F = [["Oi! Sou a Lais. Me dá a lista: <code>GET /livro</code>", "Claro! Aqui está a lista. 📚"], ["Agora quero cadastrar um livro: <code>POST /livros</code>", "Quem é você? 🤔"], ["Sou a Lais! Acabei de falar!", "Desculpa… quem é você mesmo? 😅"], ["LAIS!!! 😤", "Prazer! Quem é você? 🙂"], ["E se eu te mostrar um <b>passe</b> a cada pedido? 🎟️", "Aí sim! Com o passe eu sei quem você é. ✅"]];
+    let i = 0;
+    const pinta = () => {
+      $("mC").innerHTML = F.slice(0, i).map(x => `<div class="bal eu">${x[0]}</div><div class="bal sv">🗄️ ${x[1]}</div>`).join("");
+      $("mP").innerHTML = i >= F.length ? "O HTTP é <b>stateless</b>: cada pedido chega <b>sozinho</b>. O passe é o <b>token</b>! 🎟️" : i > 1 ? "O servidor <b>esquece</b> você a cada pedido…" : "Clique para conversar com a API.";
+      $("mB").disabled = i >= F.length;
+      const u = $("mC").lastElementChild; if (u) u.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 400 });
+      if (i >= F.length) confete(...centro($("mC")));
+    };
+    $("mB").onclick = e => { e.stopPropagation(); if (i < F.length) { i++; pinta(); } };
+    $("mZ").onclick = e => { e.stopPropagation(); i = 0; pinta(); };
+    Deck.on("mem", { entra() { i = 0; pinta(); } });
+  })();
+  (() => {
+    const A = "Visitante: \"Sou a Lais!\"\n🗄️ servidor procura na lista…\n📋 Lais, Ana, Bruno, Carla, …\n\n😓 a lista pesa na memória\n🔁 servidor reiniciou? perdeu todos!\n🏢 2 servidores? qual tem a lista?\n\n→ a recepção vira um gargalo", B = "Visitante mostra o passe 🎟️\n🗄️ servidor confere a ASSINATURA\n\n✅ não guarda nada (stateless)\n✅ leve e escalável\n✅ é o jeito REST\n\n→ catraca automática e rápida";
+    const zera = () => { $("cA").textContent = "…"; $("cB").textContent = "…"; };
+    $("cGo").onclick = e => { e.stopPropagation(); $("cA").textContent = A; $("cB").textContent = B; [$("cA"), $("cB")].forEach((x, k) => x.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 400, delay: k * 250, fill: "backwards" })); confete(...centro($("cB"))); };
+    Deck.on("comp", { entra: zera });
+  })();
+  (() => {
+    const gera = async () => {
+      const pl = { id_usuario: +$("nI").value || 0, nome: $("nN").value, exp: Math.floor(Date.now() / 1000) + 60 * (+$("nE").value || 0) };
+      const t = await jwtEncode(pl, $("nS").value);
+      $("nT").innerHTML = tokHTML(t);
+      $("n1").textContent = '{\n  "alg": "HS256",\n  "typ": "JWT"\n}\n\nTipo do token e o algoritmo.';
+      $("n2").textContent = JSON.stringify(pl, null, 2) + "\n\nSeus dados (exp = validade).";
+      $("n3").textContent = "HMAC-SHA256(\n  cabeçalho.carga,\n  SECRET_KEY\n)\n\nO selo de segurança. Mude a chave e veja mudar!";
+    };
+    ["nI", "nN", "nE", "nS"].forEach(i => { $(i).addEventListener("input", gera); $(i).addEventListener("keydown", e => e.stopPropagation()); });
+    Deck.on("anat", { entra: gera });
+  })();
+  (() => {
+    const ver = async () => {
+      const t = $("xT").value.trim(), p = t.split(".");
+      let pl = "(não deu para ler)"; try { pl = JSON.stringify(JSON.parse(unb64u(p[1])), null, 2); } catch (e) { }
+      $("xL").innerHTML = `<span class="y"># qualquer um lê a carga (Base64):</span>\n${esc(pl)}\n\n<span class="y">⚠️ Base64 NÃO é criptografia.\nNunca coloque senha no token!</span>`;
+      const r = await jwtDecode(t, Math.floor(Date.now() / 1000));
+      $("xV").innerHTML = `<span class="y">payload = jwt.decode(token, SECRET_KEY,\n                     algorithms=['HS256'])</span>\n\n` + (r.ok ? `<span class="g">✅ Assinatura válida!\nid_usuario = ${r.payload.id_usuario}</span>` : `<span class="r">❌ jwt.InvalidTokenError\nreturn jsonify({'error': '${r.erro}'}), 401</span>\n\nO selo quebrou: a API percebeu! 🛡️`);
+    };
+    const novo = async () => { $("xT").value = await jwtEncode({ id_usuario: 1, nome: "Lais", exp: Math.floor(Date.now() / 1000) + 3600 }); ver(); };
+    $("x1").onclick = e => { e.stopPropagation(); const p = $("xT").value.trim().split("."); try { const pl = JSON.parse(unb64u(p[1])); pl.id_usuario = 99; $("xT").value = p[0] + "." + b64u(JSON.stringify(pl)) + "." + p[2]; } catch (x) { } ver(); };
+    $("x2").onclick = async e => { e.stopPropagation(); $("xT").value = await jwtEncode({ id_usuario: 99, nome: "admin", exp: Math.floor(Date.now() / 1000) + 3600 }, "chute123"); ver(); };
+    $("x3").onclick = e => { e.stopPropagation(); novo(); };
+    $("xT").addEventListener("input", ver); $("xT").addEventListener("keydown", e => e.stopPropagation());
+    Deck.on("frau", { entra: novo });
+  })();
+  (() => {
+    const E = ["O usuário manda <b>e-mail e senha</b> em JSON.", "A API procura o usuário na tabela <code>USUARIOS</code>.", "Achou? Cria o token assinado com a <b>SECRET_KEY</b> e devolve <code>{\"token\": …}</code>.", "Nos próximos pedidos o cliente manda o cabeçalho <code>Authorization: Bearer &lt;token&gt;</code>.", "A API confere a assinatura e a validade. Inválido ou expirado: <b>401</b>.", "Token bom: o livro é cadastrado e a API sabe <b>quem</b> cadastrou."];
+    const nos = document.querySelectorAll("#fluxo .no"); let i = -1;
+    const mostra = () => {
+      nos.forEach((n, k) => { n.classList.toggle("vi", k <= i); n.classList.toggle("at", k === i); });
+      $("fT").style.width = i < 0 ? "0" : ((i + 1) / nos.length * 100) + "%";
+      $("fE").innerHTML = i < 0 ? "Clique em <b>▶ próximo passo</b> para seguir o caminho. 🚶" : `<b>${i + 1}.</b> ${E[i]}`;
+      $("fB").textContent = i >= nos.length - 1 ? "↺ de novo" : "▶ próximo passo";
+      if (i === nos.length - 1) confete(...centro(nos[i]));
+    };
+    $("fB").onclick = e => { e.stopPropagation(); i = i >= nos.length - 1 ? -1 : i + 1; mostra(); };
+    $("fA").onclick = e => { e.stopPropagation(); if (i > -1) { i--; mostra(); } };
+    Deck.on("fluxo", { entra() { i = -1; mostra(); } });
+  })();  digita("cod", "py", [["import jwt  # pip install PyJWT\nimport datetime\n\nSECRET_KEY = app.config['SECRET_KEY']  # a mesma do config.py\n\n", "Importar o JWT", "No terminal: <code>pip install PyJWT<\/code>. A <b>SECRET_KEY<\/b> já existe no <b>config.py<\/b> desde a aula 10! 🔑"], ["def gerar_token(id_usuario):\n    payload = {\n        'id_usuario': id_usuario,\n", "A carga", "O que vai <b>dentro<\/b> do token: o id de quem fez login. Nada de senha!"], ["        'exp': datetime.datetime.utcnow() + datetime.timedelta(hours=1)\n    }\n", "A validade", "<code>exp<\/code>: o token vale <b>1 hora<\/b>. Depois, a API recusa."], ["    token = jwt.encode(payload, SECRET_KEY, algorithm='HS256')\n    return token\n\n", "Assinar", "<code>jwt.encode<\/code> monta cabeçalho.carga.assinatura com a chave secreta."], ["def remover_bearer(token):\n    if token.startswith('Bearer '):\n        # Remove os primeiros 7 caracteres (\"Bearer \")\n        return token[len('Bearer '):]\n    return token\n\n", "Tirar o Bearer", "Por convenção o token chega assim: <code>Authorization: Bearer &lt;token&gt;<\/code>. Cortamos o prefixo com a tesoura. ✂️"]], "from flask import Flask, jsonify, request\nfrom main import app, con\nfrom models import listar_livros\n\n");
+  digita("cod2", "py", [["@app.route('/login', methods=['POST'])\ndef login():\n    data = request.get_json()\n    email = data.get('email')\n    senha = data.get('senha')\n\n", "Ler o JSON", "Igual ao POST da aula 11: o e-mail e a senha chegam no <b>body<\/b>."], ["    cursor = con.cursor()\n    cursor.execute(\"SELECT id_usuario FROM usuarios WHERE email = ? AND senha = ?\", (email, senha))\n    usuario = cursor.fetchone()\n    cursor.close()\n\n", "Procurar no banco", "<code>fetchone()<\/code>: achou, vem a tupla; não achou, vem <b>None<\/b>."], ["    if usuario:\n        token = gerar_token(usuario[0])\n        return jsonify({'token': token}), 200\n", "Sucesso", "Entrega a pulseira: o <b>token<\/b>! 🎟️"], ["    else:\n        return jsonify({'error': 'Credenciais inválidas'}), 401\n", "Falha", "<b>401 Unauthorized<\/b>: e-mail ou senha errados."]], "");
+  digita("cod3", "py", [["@app.route('/livros', methods=['POST'])\ndef criar_livro():\n    token = request.headers.get('Authorization')\n", "Pegar o token", "O token vem no <b>cabeçalho<\/b> Authorization."], ["    if not token:\n        return jsonify({'error': 'Token de autenticação necessário'}), 401\n\n", "Sem token?", "Nem tentou mostrar o passe: <b>401<\/b>."], ["    token = remover_bearer(token)\n    try:\n        # O momento da verdade: abrir o token\n        payload = jwt.decode(token, SECRET_KEY, algorithms=['HS256'])\n        id_usuario = payload['id_usuario']\n", "Abrir e conferir", "<code>jwt.decode<\/code> confere a assinatura e a validade e devolve a carga."], ["    except jwt.ExpiredSignatureError:\n        return jsonify({'error': 'Token expirado'}), 401\n    except jwt.InvalidTokenError:\n        return jsonify({'error': 'Token inválido'}), 401\n\n", "Os dois erros", "Passou de 1 hora? <b>Expirado<\/b>. Mexeram no token? <b>Inválido<\/b>."], ["    # ... daqui pra baixo, o mesmo cadastro da aula 11\n    data = request.get_json()\n", "O resto é igual", "Daqui pra baixo, o <b>mesmo código da aula 11<\/b> (INSERT, commit, 201)."]], "");
+
+  (() => {
+    const R = [["POST /login com e-mail e senha certos.", "200", "<b>200 OK<\/b>: veio o token."], ["POST /login com a senha errada.", "401", "<b>401<\/b>: credenciais inválidas."], ["POST /livros sem mandar o token.", "401", "<b>401<\/b>: token necessário."], ["POST /livros com um token válido.", "201", "<b>201 Created<\/b>: livro cadastrado!"], ["POST /livros com um token de 2 horas atrás.", "401", "<b>401<\/b>: token expirado."], ["GET /livrosss (rota digitada errado).", "404", "<b>404<\/b>: rota não existe."]];
+    let i = 0, ac = 0, errou = false, trava = false;
+    const bts = document.querySelectorAll("#status .ops button");
+    const mostra = () => {
+      trava = false; errou = false; bts.forEach(b => b.className = "");
+      if (i >= R.length) { $("stC").innerHTML = `<small>resultado</small>🏆 ${ac}/${R.length} de primeira!`; $("stF").innerHTML = "Você já fala a língua dos status HTTP."; confete(...centro($("stC"))); return; }
+      $("stC").innerHTML = `<small>situação ${i + 1}/${R.length}</small>${R[i][0]}`; $("stF").innerHTML = "";
+    };
+    bts.forEach(b => b.onclick = e => {
+      e.stopPropagation(); if (trava || i >= R.length) return;
+      if (b.dataset.s === R[i][1]) { trava = true; if (!errou) ac++; b.className = "ok"; $("stF").innerHTML = "✅ " + R[i][2]; confete(...centro(b)); i++; setTimeout(mostra, 1800); }
+      else { errou = true; b.className = "x"; $("stF").innerHTML = "❌ Pense de novo: deu certo? criou algo? faltou algo? sem permissão? não achou?"; }
+    });
+    Deck.on("status", { entra() { i = 0; ac = 0; mostra(); } });
+  })();  pmSeg("pm", "jwt");
+
+  quizFinal([["O HTTP é stateless. Isso quer dizer…", ["o servidor guarda tudo", "cada pedido chega sem memória do anterior", "não usa internet", "só funciona com JSON"], 1], ["As 3 partes do JWT são…", ["usuário.senha.email", "cabeçalho.carga.assinatura", "GET.POST.PUT", "host.porta.caminho"], 1], ["O que NUNCA vai no payload?", ["o id do usuário", "a validade (exp)", "a senha", "o nome"], 2], ["Mexeram na carga do token. A API responde…", ["200 OK", "201 Created", "401 Token inválido", "404"], 2], ["Qual função confere o token?", ["jwt.encode", "jwt.decode", "jsonify", "request.get_json"], 1]], "Perfeito! Você domina o JWT 🏆");
+</script>
+</body>
+</html>
